@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "Coding Ai Helper"
     APP_VERSION: str = "0.0.1"
-    ENVIRONMENT: str = "dev"
+    ENVIRONMENT: str = "development"
     # IANA name (for DST-aware regions) or fixed UTC offset, e.g. Asia/Kolkata / +05:30.
     TIMEZONE: str = "Asia/Kolkata"
 
