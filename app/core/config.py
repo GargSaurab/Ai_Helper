@@ -1,6 +1,9 @@
+import re
+from datetime import timedelta, timezone, tzinfo
 from urllib.parse import quote_plus
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import computed_field, field_validator
+from pydantic import computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +21,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "Coding Ai Helper"
     APP_VERSION: str = "0.0.1"
     ENVIRONMENT: str = "dev"
+    # IANA name (for DST-aware regions) or fixed UTC offset, e.g. Asia/Kolkata / +05:30.
+    TIMEZONE: str = "Asia/Kolkata"
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -34,6 +39,35 @@ class Settings(BaseSettings):
         if len(value.encode("utf-8")) < 32:
             raise ValueError("SECRET_KEY must be at least 32 bytes long")
         return value
+
+    @property
+    def application_timezone(self) -> tzinfo:
+        value = self.TIMEZONE.strip()
+        match = re.fullmatch(
+            r"(?:UTC)?([+-])(\d{1,2})(?::?(\d{2}))?", value, re.IGNORECASE
+        )
+        if match:
+            sign, hours_text, minutes_text = match.groups()
+            hours = int(hours_text)
+            minutes = int(minutes_text or 0)
+            if hours > 14 or minutes > 59 or (hours == 14 and minutes != 0):
+                raise ValueError("TIMEZONE offset must be between -14:00 and +14:00")
+            offset = timedelta(hours=hours, minutes=minutes)
+            if sign == "-":
+                offset = -offset
+            return timezone(offset)
+        try:
+            return ZoneInfo(value)
+        except ZoneInfoNotFoundError as exc:
+            raise ValueError(
+                "TIMEZONE must be an IANA timezone (for example Asia/Kolkata) "
+                "or UTC offset (for example +05:30)"
+            ) from exc
+
+    @model_validator(mode="after")
+    def validate_application_timezone(self) -> "Settings":
+        _ = self.application_timezone
+        return self
 
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = (
