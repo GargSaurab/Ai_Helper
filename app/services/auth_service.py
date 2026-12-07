@@ -132,7 +132,14 @@ class AuthService:
         # 1. Decode refresh token claims
         claims = self.jwt_service.decode(refresh_token_str, expected_type="refresh")
 
-        redis_key = f"refresh_token:{claims.user_id}:{claims.jti}"
+        if claims.user_id is None:
+            raise AppException(ResponseCode.INVALID_TOKEN)
+        try:
+            user_id = int(claims.user_id)
+        except ValueError as ex:
+            raise AppException(ResponseCode.INVALID_TOKEN) from ex
+
+        redis_key = f"refresh_token:{user_id}:{claims.jti}"
 
         # 2. Atomically consume the token. Only one concurrent request can succeed.
         deleted_count = self.redis_service.delete(redis_key)
@@ -154,9 +161,7 @@ class AuthService:
         )
 
         # 4. Fetch user
-        if claims.email is None:
-            raise AppException(ResponseCode.INVALID_TOKEN)
-        user = self.user_repo.get_user_by_email(claims.email)
+        user = self.user_repo.get_user_by_id(user_id)
         if not user:
             LOG.error(
                 "User associated with valid token no longer exists in DB: user_id=%s",
