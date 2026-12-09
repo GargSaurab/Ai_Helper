@@ -1,7 +1,8 @@
 # app/dependencies/service_dependencies.py
 from typing import Annotated
-from fastapi import Depends
+
 import redis
+from fastapi import Depends
 
 from app.core.redis.redis_client import get_redis_client
 from app.core.redis.redis_service import RedisService

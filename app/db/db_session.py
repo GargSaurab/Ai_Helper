@@ -1,10 +1,10 @@
 from collections.abc import Generator
-
-from sqlmodel import Session, create_engine
-from fastapi import Depends
 from typing import Annotated
-from app.core.config import settings
 
+from fastapi import Depends
+from sqlmodel import Session, create_engine
+
+from app.core.config import settings
 
 engine = create_engine(
     settings.DATABASE_URL,

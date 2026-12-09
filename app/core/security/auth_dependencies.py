@@ -1,4 +1,5 @@
 from typing import Annotated
+
 from fastapi import Depends, Request
 
 from app.core.exception.app_exception import AppException

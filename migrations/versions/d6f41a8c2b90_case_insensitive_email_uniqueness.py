@@ -5,14 +5,13 @@ Revises: 9f3c2a1b6d40
 Create Date: 2026-11-11
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision: str = "d6f41a8c2b90"
-down_revision: Union[str, Sequence[str], None] = "9f3c2a1b6d40"
+down_revision: str | Sequence[str] | None = "9f3c2a1b6d40"
 branch_labels = None
 depends_on = None
 
@@ -28,7 +27,8 @@ def upgrade() -> None:
                 GROUP BY lower(trim(email))
                 HAVING count(*) > 1
             ) THEN
-                RAISE EXCEPTION 'Cannot normalize emails: users contains addresses that differ only by case. Resolve those duplicate accounts, then rerun this migration.';
+                RAISE EXCEPTION 'Duplicate emails differ only by case. '
+                    'Resolve them and rerun migration.';
             END IF;
         END $$;
         """

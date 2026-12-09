@@ -1,4 +1,5 @@
 import redis
+
 from app.core.config import settings
 
 # Create a connection pool for efficient reuse across requests

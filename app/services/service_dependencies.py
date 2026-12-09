@@ -2,17 +2,10 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.db.repo_dependencies import UserRepositoryDep
-from app.services.user_service import UserService
-from app.services.auth_service import AuthService
-from app.core.security.auth_dependencies import JWTServiceDep
 from app.core.redis.redis_dependency import RedisServiceDep
-
-
-def get_user_service(
-    user_repo: UserRepositoryDep, jwt_service: JWTServiceDep
-) -> UserService:
-    return UserService(user_repo, jwt_service)
+from app.core.security.auth_dependencies import JWTServiceDep
+from app.db.repo_dependencies import UserRepositoryDep
+from app.services.auth_service import AuthService
 
 
 def get_auth_service(
@@ -22,7 +15,5 @@ def get_auth_service(
 ) -> AuthService:
     return AuthService(user_repo, jwt_service, redis_service)
 
-
-UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]

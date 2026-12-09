@@ -5,6 +5,7 @@ from sqlmodel import Session
 
 from app.db.db_session import SessionDep
 
+
 class TransactionManager:
     """Controls the transaction for repositories sharing one request session."""
 

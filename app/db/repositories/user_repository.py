@@ -12,7 +12,9 @@ class UserRepository:
         self.transactions = transactions
 
     def get_user_by_email(self, email: str) -> User | None:
-        statement = select(User).where(func.lower(User.email) == normalize_string(email))
+        statement = select(User).where(
+            func.lower(User.email) == normalize_string(email)
+        )
 
         return self.db.exec(statement).first()
 

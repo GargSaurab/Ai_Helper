@@ -1,11 +1,11 @@
 from typing import cast
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ExceptionHandler
-from fastapi.encoders import jsonable_encoder
 
 from app.core.exception.app_exception import AppException
 from app.core.logging.logger import get_logger
@@ -45,7 +45,9 @@ async def http_exception_handler(
     )
 
 
-async def unexpected_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+async def unexpected_exception_handler(
+    request: Request, exc: Exception
+) -> JSONResponse:
     logger.exception("Unhandled error")
     return JSONResponse(
         status_code=ResponseCode.INTERNAL_ERROR.http_status,

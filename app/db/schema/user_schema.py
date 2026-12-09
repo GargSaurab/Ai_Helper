@@ -1,11 +1,11 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import DateTime, Index, text
-from sqlmodel import SQLModel, Field
+from sqlmodel import Field, SQLModel
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class User(SQLModel, table=True):
@@ -31,11 +31,11 @@ class User(SQLModel, table=True):
         default_factory=utc_now,
         sa_type=DateTime(timezone=True),
         nullable=False,
-    )
+    )  # type: ignore[call-overload]
 
     updated_at: datetime = Field(
         default_factory=utc_now,
         sa_type=DateTime(timezone=True),
         sa_column_kwargs={"onupdate": utc_now},
         nullable=False,
-    )
+    )  # type: ignore[call-overload]

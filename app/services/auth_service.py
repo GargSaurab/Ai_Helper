@@ -1,19 +1,19 @@
 import uuid
 
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+from app.core.config import settings
 from app.core.exception.app_exception import AppException
-from app.core.response.response_code import ResponseCode
 from app.core.logging.logger import get_logger
+from app.core.redis.redis_service import RedisService
+from app.core.response.response_code import ResponseCode
+from app.core.security.jwt_service import JWTService
 from app.core.security.password_hasher import hash_password, verify_password
 from app.core.security.token_data import TokenData
 from app.db.repositories.user_repository import UserRepository
 from app.db.schema.user_schema import User
 from app.models.request.user_login_request import UserLoginRequest
 from app.models.request.user_registration_request import UserRegistrationRequest
-from app.core.security.jwt_service import JWTService
-from app.core.redis.redis_service import RedisService
-from app.core.config import settings
-
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 LOG = get_logger(__name__)
 DUMMY_PASSWORD_HASH = hash_password("invalid-user-timing-check")
@@ -44,7 +44,9 @@ class AuthService:
         if request.phone_number and self.user_repo.get_user_by_phone_number(
             request.phone_number
         ):
-            raise AppException(ResponseCode.ALREADY_EXISTS, "Phone number already exists")
+            raise AppException(
+                ResponseCode.ALREADY_EXISTS, "Phone number already exists"
+            )
 
         user = User(
             name=request.username,
@@ -184,16 +186,5 @@ class AuthService:
             "Session revoked for user_id: %s, jti: %s (keys removed: %d)",
             claims.user_id,
             claims.jti,
-            deleted_count,
-        )
-
-    def logout_all_devices(self, user_id: str) -> None:
-        """Invalidates all active refresh token sessions for a user across all devices."""
-        LOG.info("Global logout requested for all devices: user_id=%s", user_id)
-        pattern = f"refresh_token:{user_id}:*"
-        deleted_count = self.redis_service.delete_pattern(pattern)
-        LOG.info(
-            "All sessions revoked for user_id: %s (total keys cleared: %d)",
-            user_id,
             deleted_count,
         )

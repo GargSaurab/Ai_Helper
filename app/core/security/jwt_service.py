@@ -1,11 +1,12 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
+
 import jwt
 
 from app.core.config import settings
-from app.core.security.token_data import TokenData
 from app.core.exception.app_exception import AppException
 from app.core.response.response_code import ResponseCode
+from app.core.security.token_data import TokenData
 
 
 class JWTService:
@@ -27,7 +28,7 @@ class JWTService:
                 if key not in payload:
                     payload[key] = value
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         expire = now + timedelta(minutes=expiry_time)
 
         payload.update(
@@ -58,6 +59,4 @@ class JWTService:
         except jwt.ExpiredSignatureError:
             raise AppException(ResponseCode.TOKEN_EXPIRED) from None
         except jwt.InvalidTokenError:
-            raise AppException(
-                ResponseCode.INVALID_TOKEN
-            ) from None
+            raise AppException(ResponseCode.INVALID_TOKEN) from None

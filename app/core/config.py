@@ -7,7 +7,6 @@ from pydantic import computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-
 class Settings(BaseSettings):
     DB_HOST: str
     DB_PORT: int = 5432

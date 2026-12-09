@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, field_serializer
 
@@ -19,5 +19,5 @@ class UserResponse(BaseModel):
     def serialize_local_timestamp(self, value: datetime) -> datetime:
         # Treat legacy naive values as UTC; the migration preserves this convention.
         if value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
+            value = value.replace(tzinfo=UTC)
         return value.astimezone(settings.application_timezone)
